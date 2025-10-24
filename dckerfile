@@ -1,0 +1,39 @@
+# Step 1: Use an official Ubuntu 24.04 base image
+FROM ubuntu:24.04
+
+# Step 2: Set environment variables
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Step 3: Update package list and install prerequisites
+RUN apt-get update && \
+    apt-get install -y \
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    gnupg2 \
+    lsb-release \
+    software-properties-common \
+    sudo \
+    vim \
+    wget
+
+# Step 4: Install NGINX (Web server)
+RUN apt-get install -y nginx
+
+# Step 5: Install MySQL (Database server)
+RUN apt-get install -y mysql-server
+
+# Step 6: Expose necessary ports
+# 80 for HTTP (NGINX), 3306 for MySQL database
+EXPOSE 80 3306
+
+# Step 7: Configure NGINX to serve a basic page (Optional)
+RUN echo '<html><body><h1>Welcome to the Web Server!</h1></body></html>' > /var/www/html/index.html
+
+# Step 8: Start NGINX and MySQL services
+# The `CMD` will start both services when the container runs
+CMD service mysql start && \
+    service nginx start && \
+    tail -f /dev/null
+
+# Note: `tail -f /dev/null` keeps the container running after the services start.
